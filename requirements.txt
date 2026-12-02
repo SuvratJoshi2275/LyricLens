@@ -3,5 +3,15 @@ numpy>=1.24.0
 scikit-learn>=1.3.0
 sentence-transformers>=2.7.0
 torch>=2.0.0
-streamlit>=1.35.0
 matplotlib>=3.7.0
+fastapi
+uvicorn
+pydantic
+httpx
+scipy
+implicit==0.7.3
+lightgbm==4.7.0
+duckdb
+pyarrow
+threadpoolctl
+pytest

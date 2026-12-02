@@ -1,0 +1,6 @@
+{
+  "name": "LyricLens",
+  "description": "Cross-genre music discovery powered by lyrical semantics, emotional tone, and collaborative listening.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

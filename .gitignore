@@ -91,3 +91,23 @@ dist/
 .pytest_cache/
 
 !.env.example
+
+# LyricLens local archives
+/archive/
+/.runtime/
+frontend/.aistudio/
+frontend/public/assets/aistudio/
+*.bak
+
+# V3.2 final repository exclusions
+/data/
+/artifacts/
+/.runtime/
+/archive/
+**/node_modules/
+**/dist/
+**/__pycache__/
+**/.aistudio/
+*.bak
+!/frontend/package-lock.json
+!/frontend/.env.example

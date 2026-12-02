@@ -1,226 +1,137 @@
 # LyricLens
 
-Model Driven Content-Augmentation with Collaborative Filtering for Music Recommendation.
+**Discover music by meaning, beyond genres.**
 
-LyricLens is a music recommendation system designed to discover
-connections between songs across genres through lyrical semantics,
-emotional context, thematic resemblance and collaborative listening
-behaviour.
+LyricLens is a music recommendation and discovery system
+combining collaborative filtering, lyric-derived semantic
+representations, content augmentation and cross-genre learning.
 
-Rather than treating genre as a strict recommendation boundary,
-LyricLens explores whether songs with different musical styles
-can share meaningful lyrical and thematic characteristics.
+## Features
 
-## Project Status
+- Song and artist discovery
+- Genre-based recommendations across 16 genres
+- Cross-genre lyrical discovery
+- Natural-language lyrics search
+- Emotion and lyrical theme recommendations
+- Seed-based personalized exploration
+- Cold-start song discovery
+- Dynamic artistic environments
+- Local music collections and saved discoveries
 
-Current development version: 3.2.0
+## System Overview
 
-The machine learning pipeline and local FastAPI inference backend
-are implemented. A React-based frontend is planned for the next
-development milestone.
+| Component | Technology |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS |
+| Backend | FastAPI, Python |
+| Collaborative filtering | ALS-128 |
+| Semantic representation | Sentence-BERT, MiniLM-L6-v2 |
+| Cross-genre learning | Fine-tuned contrastive encoder |
+| Content features | Emotion and theme representations |
+| Experimental ranking | LightGBM LambdaMART |
 
-## Dataset
+## Dataset and Model Scale
 
-| Component | Size |
+| Component | Scale |
 |---|---:|
-| Song catalogue | 59,959 |
-| Musical genres | 16 |
-| Clean real listening events | 9,331,081 |
-| Matched listeners | 35,683 |
-| Filtered training cohort | 7,362 users |
-| Training user-song pairs | 1,025,436 |
-| Validation pairs | 220,081 |
-| Test pairs | 223,898 |
-| Lyric embedding dimensions | 384 |
-
-Real listening interactions were obtained from ListenBrainz and
-matched against the local song catalogue.
-
-Earlier experiments used synthetic interactions. The V3 collaborative
-models were trained using real listening behaviour.
-
-## Architecture
-
-```mermaid
-flowchart TD
-    A[Song Catalogue] --> B[Full-Lyrics SBERT]
-    A --> C[Emotion and Theme Features]
-    D[ListenBrainz Interactions] --> E[ALS Collaborative Filtering]
-    B --> F[Neural Content Augmentation]
-    E --> F
-    B --> G[Cross-Genre Contrastive Encoder]
-    C --> G
-    E --> G
-    E --> H[Recommendation Engine]
-    F --> H
-    G --> H
-    B --> H
-    C --> H
-    H --> I[FastAPI]
-    I -.-> J[Planned React Frontend]
-```
-
-## Model Development
-
-The project includes:
-
-- Full-lyrics semantic embeddings using Sentence-BERT.
-- Emotion and theme feature engineering.
-- Implicit-feedback ALS and BPR experiments.
-- Behaviour-aligned neural content augmentation.
-- Cross-genre contrastive representation learning.
-- Hard-negative contrastive fine-tuning.
-- Multi-interest user representations.
-- Multi-source candidate retrieval.
-- LambdaMART learning-to-rank experiments.
-- Cold-start content retrieval.
-
-ALS-128 is retained as the default collaborative model.
-The fine-tuned cross-genre encoder supports thematic discovery.
-
-The learned ranker and earlier hybrid models are retained as
-research experiments rather than default production models.
+| Songs | 59,959 |
+| Genres | 16 |
+| Collaborative user cohort | 7,362 |
+| Cold-start songs | 13,983 |
+| Semantic embedding dimensions | 384 |
+| Collaborative factor dimensions | 128 |
+| Cross-genre embedding dimensions | 128 |
 
 ## Evaluation
 
-### Hard-negative contrastive validation
-
-| Model | Pair accuracy | Margin accuracy |
-|---|---:|---:|
-| Original SBERT | 42.55% | 0.00% |
-| Previous cross-genre encoder | 88.81% | 16.97% |
-| Fine-tuned encoder | 99.73% | 92.19% |
-
-These results measure agreement with mined pseudo-labelled triplets.
-They are not human-verified lyrical relevance or overall
-recommendation accuracy.
-
-### Full-catalogue listening prediction
-
-V3 test evaluation across 7,362 users:
-
-| Model | NDCG@10 | Recall@20 |
-|---|---:|---:|
-| ALS | 0.08768 | 0.09381 |
-| ALS + SBERT | 0.08783 | 0.09374 |
-| ALS + augmentation | 0.08803 | 0.09382 |
-| LyricLens discovery | 0.08740 | 0.09354 |
-
-### Learned ranking experiment
-
-Development validation across 800 listeners:
-
-| Model | NDCG@10 |
+| Metric | Result |
 |---|---:|
-| ALS | 0.10152 |
-| LambdaMART-15 | 0.10111 |
-| LambdaMART-31 | 0.09801 |
-| LambdaMART-63 | 0.09165 |
+| ALS held-out Recall@10 | 0.06005 |
+| ALS held-out Recall@20 | 0.09381 |
+| ALS held-out Recall@100 | 0.23024 |
+| ALS held-out NDCG@10 | 0.08768 |
+| Fine-tuned encoder triplet validation accuracy | 99.729% |
+| Fine-tuned encoder margin accuracy | 92.188% |
+| Backend regression tests | 52/52 |
 
-The learned ranker did not establish a statistically significant
-improvement over ALS. ALS remains the default personalization model.
+Triplet accuracy measures performance on mined validation
+examples, not overall recommendation accuracy.
 
-See [Model Card](docs/MODEL_CARD.md) for evaluation limitations.
+ALS remains the selected collaborative model because
+experimental hybrid ranking and LambdaMART did not establish
+a reliable improvement over the collaborative baseline.
 
-## Available API Functionality
+## Architecture
 
-- Song and artist metadata search.
-- Song details.
-- Collaborative recommendations for research listener profiles.
-- Cross-genre lyrical and thematic discovery.
-- Seed-song content recommendations.
-- Multi-interest exploration.
-- Cold-start song exploration.
-- Natural-language semantic retrieval.
+    React + TypeScript
+            |
+        REST API
+            |
+         FastAPI
+            |
+      Inference Engine
+            |
+    ALS | SBERT | Cross-Genre | NLP Features
+            |
+      Local Model Artifacts
 
-The local API passed all 14 automated integration tests.
+## Project Structure
 
-## Repository Structure
-
-```text
-LyricLens/
-├── api/                 FastAPI application and request schemas
-├── configs/             Production model configuration
-├── src/
-│   ├── features/        Semantic and NLP feature engineering
-│   ├── models/          Model architectures
-│   ├── ranking/         Learning-to-rank components
-│   ├── retrieval/       Candidate retrieval
-│   ├── serving/         Inference engine
-│   ├── training/        Training components
-│   └── evaluation/      Evaluation utilities
-├── notebooks/           Research experiments (local; audit pending)
-├── scripts/             Data and model development pipelines
-├── tests/               Automated API tests
-├── docs/                Technical documentation
-├── frontend_handoff/    Frontend integration contracts
-├── data/                Local datasets (excluded)
-└── artifacts/           Local model artifacts (excluded)
-```
-
-Legacy Streamlit code is preserved for reference.
+    frontend/    React application
+    api/         FastAPI endpoints
+    src/         ML and inference implementation
+    scripts/     Training and evaluation pipelines
+    notebooks/   Research experiments
+    configs/     Production configuration
+    tests/       Regression tests
+    docs/        Architecture and research documentation
 
 ## Local Setup
 
-Python 3.12 was used for the current development environment.
+Requirements: Python 3.12, compatible Node.js and npm,
+and the required local datasets and trained model artifacts.
 
-```bash
-git clone https://github.com/SuvratJoshi2275/LyricLens.git
-cd LyricLens
+    python3.12 -m venv .venv
+    .venv/bin/python -m pip install -r requirements.txt
+    cd frontend
+    npm ci
+    cp .env.example .env.local
+    cd ..
 
-python3.12 -m venv .venv
-source .venv/bin/activate
+Restore the compatible model artifacts before launching.
 
-pip install -r requirements-api.txt
-```
+    ./start.sh
 
-The required local datasets and trained model artifacts must be
-available before starting the inference backend.
+Application: http://127.0.0.1:5173
 
-See [Artifact Requirements](docs/ARTIFACTS.md).
+API documentation: http://127.0.0.1:8000/docs
 
-Start the API:
+Stop the application using Ctrl+C or ./stop.sh.
 
-```bash
-python -m uvicorn api.main:app --host 127.0.0.1 --port 8000
-```
+The launcher currently targets macOS.
 
-Interactive documentation:
+## Documentation
 
-http://127.0.0.1:8000/docs
+- [Architecture](docs/architecture/PROJECT_STRUCTURE.md)
+- [Model Card](docs/MODEL_CARD.md)
+- [Artifact Requirements](docs/ARTIFACTS.md)
+- [Research Results](docs/research/results/)
+- [API Contract](docs/integration/api_contract/openapi.json)
+- [Roadmap](ROADMAP.md)
+- [Changelog](CHANGELOG.md)
 
-Run integration tests:
+## Limitations and Future Work
 
-```bash
-python -m pytest tests/test_api.py -q
-```
+- Spotify account integration
+- Improved cold-start ranking
+- New-user collaborative personalization
+- Independent human evaluation of lyrical relevance
+- Automated artifact reproduction and distribution
 
-## Data and Model Availability
+Raw datasets and trained model artifacts are excluded
+from Git. A fresh clone requires compatible local
+artifacts for live inference.
 
-Raw lyrics, listener-level interaction data, large model checkpoints
-and generated feature matrices are not distributed through the
-current repository.
+## Current Version
 
-The repository contains implementation code and documentation.
-A complete standalone reproduction still requires the original
-data sources and compatible generated artifacts.
-
-## Future Development
-
-- React-based music discovery interface.
-- Dedicated artist, genre, emotion and theme recommendation routes.
-- New-user personalization and persistent preferences.
-- Independent lyrical relevance assessment.
-- Improved cold-start ranking.
-- Optional Spotify integration within applicable platform policies.
-
-See [ROADMAP.md](ROADMAP.md).
-
-## Data Sources
-
-- ListenBrainz: https://listenbrainz.org/
-- MusicBrainz: https://musicbrainz.org/
-- Local song metadata and lyrics catalogue.
-
-Dataset-specific licensing and redistribution permissions must
-be verified before publishing derived datasets.
+V3.2.0

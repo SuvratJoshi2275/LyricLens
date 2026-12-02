@@ -100,6 +100,23 @@ class LyricLensEngine:
             and c not in ["theme_margin", "theme_uncertain"]
         ]
 
+        self.nlp_uncertainty = {}
+
+        for prefix in ("emotion", "theme"):
+            column = prefix + "_uncertain"
+
+            if column in nlp.columns:
+                self.nlp_uncertainty[prefix] = (
+                    nlp[column].astype(str)
+                    .str.strip().str.lower()
+                    .map({
+                        "true": True, "false": False,
+                        "1": True, "0": False,
+                        "1.0": True, "0.0": False
+                    })
+                    .fillna(True).to_numpy(dtype=bool)
+                )
+
         self.emotion = normalize(
             nlp[self.emotion_cols].to_numpy(dtype=np.float32)
         )
@@ -168,6 +185,40 @@ class LyricLensEngine:
             "genre": str(row.genre),
             "cold_start": bool(not self.seen[idx])
         }
+
+    def enriched_song(self, idx):
+        row = self.song(idx)
+
+        for prefix, field in [
+            ("emotion", "emotions"),
+            ("theme", "themes")
+        ]:
+            uncertainty = self.nlp_uncertainty.get(prefix)
+
+            if uncertainty is None or uncertainty[idx]:
+                continue
+
+            values = getattr(self, prefix)[idx]
+            columns = getattr(self, prefix + "_cols")
+
+            if not np.isfinite(values).all():
+                continue
+
+            best = int(np.argmax(values))
+
+            if values[best] <= 0:
+                continue
+
+            label = columns[best].removeprefix(
+                prefix + "_"
+            ).replace("_", " ").title()
+
+            row[field] = [label]
+
+            if prefix == "emotion":
+                row["dominant_emotion"] = label
+
+        return row
 
     def resolve(self, song_id):
         if song_id not in self.song_index:

@@ -121,7 +121,7 @@ def search(
 @app.get("/api/songs/{song_id}")
 def song(song_id: str, request: Request):
     model = engine(request)
-    return model.song(model.resolve(song_id))
+    return model.enriched_song(model.resolve(song_id))
 
 
 @app.post("/api/recommend/personalized")
@@ -177,3 +177,7 @@ def semantic(body: SemanticRequest, request: Request):
         )
 
     return response(results, "semantic_search")
+
+from api.discovery import router as discovery_router
+
+app.include_router(discovery_router)
