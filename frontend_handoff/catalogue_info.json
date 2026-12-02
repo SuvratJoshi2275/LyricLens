@@ -1,0 +1,23 @@
+{
+  "songs": 59959,
+  "genres": [
+    "Blues",
+    "Classical",
+    "Country",
+    "Electronic",
+    "Folk",
+    "Funk",
+    "Hip-Hop",
+    "Jazz",
+    "Latin",
+    "Metal",
+    "Pop",
+    "Punk",
+    "R&B",
+    "Reggae",
+    "Rock",
+    "Soul"
+  ],
+  "cold_start_songs": 13983,
+  "collaborative_users": 7362
+}

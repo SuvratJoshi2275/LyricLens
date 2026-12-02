@@ -1,0 +1,20 @@
+{
+  "method": "metadata_search",
+  "count": 2,
+  "results": [
+    {
+      "song_id": "1ARuBQQanRmhqgUcombg3g",
+      "title": "Brain Damage",
+      "artist": "Pink Floyd",
+      "genre": "Rock",
+      "cold_start": false
+    },
+    {
+      "song_id": "0s9iofqbQdsmWZQJ1TZh1c",
+      "title": "The Hero's Return",
+      "artist": "Pink Floyd",
+      "genre": "Rock",
+      "cold_start": false
+    }
+  ]
+}

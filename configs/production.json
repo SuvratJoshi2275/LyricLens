@@ -1,0 +1,21 @@
+{
+  "version": "3.2.0",
+  "catalogue": "data/catalogue_v2/songs.csv",
+  "training_data": "data/training_v3/prepared",
+  "semantic_embeddings": "artifacts/full_lyrics_embeddings_v1",
+  "collaborative_model": "artifacts/collaborative_v3_20261202_204231",
+  "nlp_features": "artifacts/nlp_features_v1",
+  "interest_profiles": "artifacts/production_v3_1",
+  "crossgenre_model": "artifacts/optimization_v3_2",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "personalization_model": "ALS-128",
+  "discovery_weights": {
+    "semantic": 0.40,
+    "crossgenre": 0.30,
+    "theme": 0.15,
+    "emotion": 0.05,
+    "collaborative": 0.10
+  },
+  "maximum_results": 100,
+  "default_results": 20
+}

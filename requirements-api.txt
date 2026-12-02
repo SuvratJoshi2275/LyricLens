@@ -1,0 +1,12 @@
+-r requirements.txt
+fastapi
+uvicorn
+pydantic
+httpx
+scipy
+implicit==0.7.3
+lightgbm==4.7.0
+duckdb
+pyarrow
+threadpoolctl
+pytest

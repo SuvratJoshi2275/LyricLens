@@ -72,3 +72,22 @@ artifacts/hybrid_train_interactions.csv
 
 # Unused Node metadata
 package-lock.json
+
+# LyricLens V3 local datasets and artifacts
+/data/
+/artifacts/
+
+*.npy
+*.npz
+*.parquet
+*.duckdb
+*.tar.zst
+*.pt
+*.pth
+*.bak
+
+node_modules/
+dist/
+.pytest_cache/
+
+!.env.example
